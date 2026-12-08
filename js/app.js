@@ -17,14 +17,15 @@ const App={
  mark(){const t=this.today();if(!this.state.days.includes(t)){this.state.days.push(t);this.save()}},
  fixedOrder(q){return Object.values(q.choices).some(c=>/\b(all|none|both|either|neither|any)\b[^|]*\b(of\s+)?(these|the above|above|options?)\b|\b(options?|choices?)\s+[A-D]\b|\b[A-D]\s*(,|and|or|&)\s*[A-D]\b|\([a-dA-D]\)|^\s*(all|none|both|either|neither)\b/i.test(c))},
  shuf(q){if(this.fixedOrder(q))return q;const L='ABCD',ks=Object.keys(q.choices),t=this.shuffle(ks),ch={};let an=q.answer;
-  t.forEach((k,i)=>{ch[L[i]]=q.choices[k];if(k===q.answer)an=L[i]});return Object.assign({},q,{choices:ch,answer:an})},
+  const ex={};t.forEach((k,i)=>{ch[L[i]]=q.choices[k];if(q.explanations&&q.explanations[k])ex[L[i]]=q.explanations[k];if(k===q.answer)an=L[i]});return Object.assign({},q,{choices:ch,answer:an},q.explanations?{explanations:ex}:{})},
  shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+ optHtml(q,k,cls){const e=q.explanations&&q.explanations[k];return `<div class="opt static ${cls||''}"><span class="let">${k}</span><span>${q.choices[k]}${e?`<span class="exp">${e}</span>`:''}</span></div>`},
  opts(a){return a.map(x=>`<option>${x}</option>`).join('')},
  math(el){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}},
  render(){
   const r=location.hash.replace('#/','')||'home',el=document.getElementById('app');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
-  (this.views[r]||this.views.home)(el);if(r==='home'||!r)this.countdown(el);{const f=document.querySelector('.foot-in span:nth-child(2)');if(f)f.textContent=r==='dashboard'?'One focused session at a time.':'Your progress is saved in this browser.'}this.math(el);if(this.last!==r){window.scrollTo(0,0);this.last=r}
+  (this.views[r]||this.views.home)(el);if(r==='home'||!r)this.countdown(el);{const f=document.querySelector('.foot-in span:nth-child(2)');if(f)f.textContent=r==='dashboard'?'One focused session at a time.':'Your progress is saved in this browser.'}this.math(el);const key=r==='quiz'?'quiz'+(Quiz.s?(Quiz.s.done?'-res':'-run'):'-set'):r==='flashcards'?'fc'+(Cards.q?'-run':'-set'):r;if(this.last!==key){window.scrollTo({top:0,left:0,behavior:'instant'});this.last=key}
  },
  menu(){
   const bg=document.getElementById('burger'),mn=document.getElementById('menu');if(!bg||!mn)return;

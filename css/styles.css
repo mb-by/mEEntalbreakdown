@@ -74,6 +74,8 @@ select:focus,input:focus{outline:2px solid var(--pri);outline-offset:-1px}select
 .opt:hover{border-color:var(--pri)}.opt.sel{border:1.5px solid var(--pri);background:#e9eafd;padding:13.5px 15.5px}
 .let{flex:none;width:26px;height:26px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute)}.opt.sel .let{background:var(--pri);color:#fff}
 .opt.right{border:1.5px solid var(--ok);background:#e8f2ee;cursor:default}.opt.right .let{background:var(--ok);color:#fff}.opt.wrong{border:1.5px solid var(--bad);background:#fbecee;cursor:default}.opt.wrong .let{background:var(--bad);color:#fff}
+.opt.static{cursor:default}.opt.static:hover{border-color:var(--line)}.opt.right.static:hover{border-color:var(--ok)}.opt.wrong.static:hover{border-color:var(--bad)}
+.exp{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:var(--mute);font-weight:400}
 .tag{display:inline-block;font-size:11px;font-weight:600;background:#eceef6;color:#4a5273;border-radius:20px;padding:3px 11px}
 .narrow{width:min(820px,calc(100% - 48px));margin:0 auto;padding-top:44px}.qtext{font-size:18px;font-weight:550;margin:14px 0 6px;line-height:1.55;letter-spacing:-.01em}
 .bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin:14px 0 20px}.bar i{display:block;height:100%;background:var(--pri);border-radius:3px}
@@ -103,7 +105,7 @@ select:focus,input:focus{outline:2px solid var(--pri);outline-offset:-1px}select
 .menu{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 14px 24px rgba(23,34,55,.08);padding:6px 0 10px}.menu[hidden]{display:none}
 .menu a{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 max(24px,calc(50% - 590px));color:var(--ink);text-decoration:none;font-weight:550;font-size:15px}.menu a span{color:var(--mute)}.menu a:hover,.menu a:active{background:var(--bg)}
 .mbar,.mbar-sp{display:none}.mbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.mbar-sp{height:68px}
-@media(min-width:961px){.menu{display:none!important}}
+@media(min-width:961px){.menu{display:none!important}.aside.sticky{position:sticky;top:96px}}
 @media(max-width:1100px){.hero{gap:40px}}
 @media(max-width:960px){
  .split{grid-template-columns:1fr}.split.rev .aside{order:-1}

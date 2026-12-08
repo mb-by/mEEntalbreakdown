@@ -77,12 +77,14 @@ const Quiz={s:null,tm:null,
  },
  review(el){
   const S=this.s,p=Math.round(S.score/S.qs.length*100);
-  el.innerHTML=App.head('Session complete','Your results','Review each answer below and learn from the solutions.')+`<div class="wrap split rev"><div class="stack">
+  el.innerHTML=`<div class="wrap dhead"><div><p class="eyebrow">Session complete</p><h1>Your results</h1><p class="lead">Review each answer below and learn from the solutions.</p></div><button class="btn" id="nw0">New quiz &nbsp;→</button></div>
+  <div class="wrap split rev"><div class="stack">
   ${S.qs.map((q,i)=>`<div class="card"><span class="tag">${App.esc(q.subtopic)}</span><p class="qtext"><b>${i+1}.</b> ${q.question}</p>
-  ${Object.entries(q.choices).map(([k,v])=>`<div class="opt ${k===q.answer?'right':k===S.ans[i]?'wrong':''}"><span class="let">${k}</span><span>${v}</span></div>`).join('')}
+  ${Object.keys(q.choices).map(k=>App.optHtml(q,k,k===q.answer?'right':k===S.ans[i]?'wrong':'')).join('')}
   <p class="sm mute" style="margin-top:12px">Your answer: ${S.ans[i]||'—'} · Correct: ${q.answer}</p>${q.solution?`<div class="sol">${q.solution}</div>`:''}</div>`).join('')}</div>
-  <div class="aside"><div class="dark"><h2>Final score</h2><div><div class="big">${S.score}/${S.qs.length}</div><div class="dsub">${p}% correct</div></div><button class="btn block" id="nw"><span>New quiz</span><span>→</span></button></div></div></div>`;
-  el.querySelector('#nw').onclick=()=>{this.s=null;App.render()};
+  <div class="aside sticky"><div class="dark"><h2>Final score</h2><div><div class="big">${S.score}/${S.qs.length}</div><div class="dsub">${p}% correct</div></div><button class="btn block" id="nw"><span>New quiz</span><span>→</span></button></div></div></div>
+  <div class="mbar-sp"></div><div class="mbar"><button class="btn block" id="nw2"><span>New quiz</span><span style="font-size:19px">→</span></button></div>`;
+  ['nw0','nw','nw2'].forEach(id=>el.querySelector('#'+id).onclick=()=>{this.s=null;App.render()});
  }
 };
 App.views.quiz=el=>Quiz.render(el);
