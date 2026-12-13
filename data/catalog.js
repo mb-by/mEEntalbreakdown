@@ -4,7 +4,16 @@ window.CATALOG={
 MATH:[
   {"code": "nm", "name": "Numerical Methods & Data Analysis", "items": 180},
   {"code": "eda", "name": "Statistics and Exploratory Data Analysis (EDA)", "items": 39},
-  {"code": "obj", "name": "MATHEMATICS OBJECTIVE", "items": 148}
+  {"code": "obj", "name": "MATHEMATICS OBJECTIVE", "items": 162},
+  {"code": "alg", "name": "ALGEBRA", "items": 70},
+  {"code": "trig", "name": "TRIGONOMETRY", "items": 30},
+  {"code": "geo", "name": "PLANE AND SOLID GEOMETRY", "items": 25},
+  {"code": "ana", "name": "ANALYTIC GEOMETRY", "items": 35},
+  {"code": "ps", "name": "PROBABILITY AND STATISTICS", "items": 50},
+  {"code": "adv", "name": "ADVANCED MATH AND NUMERICAL METHODS", "items": 35},
+  {"code": "dc", "name": "DIFFERENTIAL CALCULUS", "items": 32},
+  {"code": "ic", "name": "INTEGRAL CALCULUS", "items": 30},
+  {"code": "de", "name": "DIFFERENTIAL EQUATION", "items": 25}
 ],
 ESAS:[
   {"code": "econ", "name": "Engineering Economics - Lindeburg", "items": 22},

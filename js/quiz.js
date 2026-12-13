@@ -50,7 +50,7 @@ const Quiz={s:null,tm:null,
   if(!pool.length)return alert('No questions loaded for this selection yet.');
   this.s={mode,sub:mode==='mock'?'MOCK':s,qs:pool,ans:{},i:0,done:false,end:min?Date.now()+min*6e4:null};
   clearInterval(this.tm);
-  if(min)this.tm=setInterval(()=>{const r=this.s.end-Date.now(),e=document.getElementById('tm');
+  if(min)this.tm=setInterval(()=>{if(!this.s||this.s.done)return clearInterval(this.tm);const r=this.s.end-Date.now(),e=document.getElementById('tm');
    if(r<=0)return this.finish();if(e)e.textContent=this.fmt(r)},500);
   App.render();
  },
@@ -63,7 +63,7 @@ const Quiz={s:null,tm:null,
   ${Object.entries(q.choices).map(([k,v])=>`<button class="opt ${S.ans[S.i]===k?'sel':''}" data-k="${k}"><span class="let">${k}</span><span>${v}</span></button>`).join('')}</div>
   <div class="row between navrow" style="margin-top:20px"><button class="btn ghost" id="pv" ${S.i?'':'disabled'}>← Previous</button>
   ${S.i<S.qs.length-1?'<button class="btn" id="nx">Next →</button>':'<button class="btn ok" id="fin">Submit</button>'}</div></div>`;
-  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[S.i]=b.dataset.k;App.render()});
+  el.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{S.ans[S.i]=b.dataset.k;App.render()});
   const g=i=>el.querySelector(i);
   if(g('#pv'))g('#pv').onclick=()=>{S.i--;App.render()};
   if(g('#nx'))g('#nx').onclick=()=>{S.i++;App.render()};
@@ -78,12 +78,14 @@ const Quiz={s:null,tm:null,
  review(el){
   const S=this.s,p=Math.round(S.score/S.qs.length*100);
   el.innerHTML=`<div class="wrap dhead"><div><p class="eyebrow">Session complete</p><h1>Your results</h1><p class="lead">Review each answer below and learn from the solutions.</p></div><button class="btn" id="nw0">New quiz &nbsp;→</button></div>
-  <div class="wrap split rev"><div class="stack">
+  <div class="wrap split rev"><div class="stack" id="rv">
+  <div class="row between"><span class="eyebrow gray">Answer review</span><button class="btn ghost sm" id="tg">Hide solutions</button></div>
   ${S.qs.map((q,i)=>`<div class="card"><span class="tag">${App.esc(q.subtopic)}</span><p class="qtext"><b>${i+1}.</b> ${q.question}</p>
   ${Object.keys(q.choices).map(k=>App.optHtml(q,k,k===q.answer?'right':k===S.ans[i]?'wrong':'')).join('')}
-  <p class="sm mute" style="margin-top:12px">Your answer: ${S.ans[i]||'—'} · Correct: ${q.answer}</p>${q.solution?`<div class="sol">${q.solution}</div>`:''}</div>`).join('')}</div>
+  <p class="sm mute" style="margin-top:12px">Your answer: ${S.ans[i]||'—'} · Correct: ${q.answer}</p>${App.solHtml(q)||(q.explanations?'':'<p class="hint nosol" style="margin-top:14px">No solution has been added for this question yet.</p>')}</div>`).join('')}</div>
   <div class="aside sticky"><div class="dark"><h2>Final score</h2><div><div class="big">${S.score}/${S.qs.length}</div><div class="dsub">${p}% correct</div></div><button class="btn block" id="nw"><span>New quiz</span><span>→</span></button></div></div></div>
   <div class="mbar-sp"></div><div class="mbar"><button class="btn block" id="nw2"><span>New quiz</span><span style="font-size:19px">→</span></button></div>`;
+  el.querySelector('#tg').onclick=e=>{const r=el.querySelector('#rv'),h=r.classList.toggle('hide-sol');e.target.textContent=h?'Show solutions':'Hide solutions'};
   ['nw0','nw','nw2'].forEach(id=>el.querySelector('#'+id).onclick=()=>{this.s=null;App.render()});
  }
 };

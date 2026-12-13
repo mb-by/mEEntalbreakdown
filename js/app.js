@@ -19,6 +19,8 @@ const App={
  shuf(q){if(this.fixedOrder(q))return q;const L='ABCD',ks=Object.keys(q.choices),t=this.shuffle(ks),ch={};let an=q.answer;
   const ex={};t.forEach((k,i)=>{ch[L[i]]=q.choices[k];if(q.explanations&&q.explanations[k])ex[L[i]]=q.explanations[k];if(k===q.answer)an=L[i]});return Object.assign({},q,{choices:ch,answer:an},q.explanations?{explanations:ex}:{})},
  shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+ solHtml(q){return q.solution?`<div class="sol"><span class="eyebrow">Solution</span><div class="solbody">${q.solution}</div></div>`:''},
+ hasSol(q){return !!(q.solution||q.explanations)},
  optHtml(q,k,cls){const e=q.explanations&&q.explanations[k];return `<div class="opt static ${cls||''}"><span class="let">${k}</span><span>${q.choices[k]}${e?`<span class="exp">${e}</span>`:''}</span></div>`},
  opts(a){return a.map(x=>`<option>${x}</option>`).join('')},
  math(el){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}},
