@@ -20,6 +20,11 @@ const App={
   const ex={};t.forEach((k,i)=>{ch[L[i]]=q.choices[k];if(q.explanations&&q.explanations[k])ex[L[i]]=q.explanations[k];if(k===q.answer)an=L[i]});return Object.assign({},q,{choices:ch,answer:an},q.explanations?{explanations:ex}:{})},
  shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
  solHtml(q){return q.solution?`<div class="sol"><span class="eyebrow">Solution</span><div class="solbody">${q.solution}</div></div>`:''},
+ calcHtml(q){const c=q.calculator;if(!c)return'';
+  const kb=s=>String(s).replace(/`([^`]+)`/g,'<kbd>$1</kbd>');
+  if(/^\s*`?conceptual/i.test(c.mode||''))return'';
+  if(!c.mode&&!(c.steps||[]).length)return'';
+  return `<div class="sol calc"><span class="eyebrow">Calculator · Canon F-789SGA</span><div class="solbody">${c.mode?`<p class="calcmode"><b>Mode:</b> ${kb(c.mode)}</p>`:''}${(c.steps||[]).length?`<ol>${c.steps.map(s=>`<li>${kb(s)}</li>`).join('')}</ol>`:''}</div></div>`},
  hasSol(q){return !!(q.solution||q.explanations)},
  optHtml(q,k,cls){const e=q.explanations&&q.explanations[k];return `<div class="opt static ${cls||''}"><span class="let">${k}</span><span>${q.choices[k]}${e?`<span class="exp">${e}</span>`:''}</span></div>`},
  opts(a){return a.map(x=>`<option>${x}</option>`).join('')},

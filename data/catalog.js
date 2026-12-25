@@ -13,7 +13,8 @@ MATH:[
   {"code": "adv", "name": "ADVANCED MATH AND NUMERICAL METHODS", "items": 35},
   {"code": "dc", "name": "DIFFERENTIAL CALCULUS", "items": 32},
   {"code": "ic", "name": "INTEGRAL CALCULUS", "items": 30},
-  {"code": "de", "name": "DIFFERENTIAL EQUATION", "items": 25}
+  {"code": "de", "name": "DIFFERENTIAL EQUATION", "items": 25},
+  {"code": "mth", "name": "MATHEMATICS", "items": 200}
 ],
 ESAS:[
   {"code": "econ", "name": "Engineering Economics - Lindeburg", "items": 22},

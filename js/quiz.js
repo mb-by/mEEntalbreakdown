@@ -82,7 +82,7 @@ const Quiz={s:null,tm:null,
   <div class="row between"><span class="eyebrow gray">Answer review</span><button class="btn ghost sm" id="tg">Hide solutions</button></div>
   ${S.qs.map((q,i)=>`<div class="card"><span class="tag">${App.esc(q.subtopic)}</span><p class="qtext"><b>${i+1}.</b> ${q.question}</p>
   ${Object.keys(q.choices).map(k=>App.optHtml(q,k,k===q.answer?'right':k===S.ans[i]?'wrong':'')).join('')}
-  <p class="sm mute" style="margin-top:12px">Your answer: ${S.ans[i]||'—'} · Correct: ${q.answer}</p>${App.solHtml(q)||(q.explanations?'':'<p class="hint nosol" style="margin-top:14px">No solution has been added for this question yet.</p>')}</div>`).join('')}</div>
+  <p class="sm mute" style="margin-top:12px">Your answer: ${S.ans[i]||'—'} · Correct: ${q.answer}</p>${(App.solHtml(q)+App.calcHtml(q))||(q.explanations?'':'<p class="hint nosol" style="margin-top:14px">No solution has been added for this question yet.</p>')}</div>`).join('')}</div>
   <div class="aside sticky"><div class="dark"><h2>Final score</h2><div><div class="big">${S.score}/${S.qs.length}</div><div class="dsub">${p}% correct</div></div><button class="btn block" id="nw"><span>New quiz</span><span>→</span></button></div></div></div>
   <div class="mbar-sp"></div><div class="mbar"><button class="btn block" id="nw2"><span>New quiz</span><span style="font-size:19px">→</span></button></div>`;
   el.querySelector('#tg').onclick=e=>{const r=el.querySelector('#rv'),h=r.classList.toggle('hide-sol');e.target.textContent=h?'Show solutions':'Hide solutions'};

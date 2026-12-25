@@ -80,7 +80,9 @@ select:focus,input:focus{outline:2px solid var(--pri);outline-offset:-1px}select
 .narrow{width:min(820px,calc(100% - 48px));margin:0 auto;padding-top:44px}.qtext{font-size:18px;font-weight:550;margin:14px 0 6px;line-height:1.55;letter-spacing:-.01em}
 .bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin:14px 0 20px}.bar i{display:block;height:100%;background:var(--pri);border-radius:3px}
 .timer{background:var(--dark);color:#fff;border-radius:20px;padding:5px 14px;font-size:14px;font-weight:650}
-.sol{background:#f6f7ff;border:1px solid #dfe2fb;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:14px;line-height:1.7}.sol .eyebrow{display:block;font-size:10px;margin-bottom:8px}.solbody{overflow-x:auto;overflow-wrap:anywhere}.face.back .sol{background:#fff}.hide-sol .sol,.hide-sol .nosol{display:none}
+.sol{background:#f6f7ff;border:1px solid #dfe2fb;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:14px;line-height:1.7}.sol .eyebrow{display:block;font-size:10px;margin-bottom:8px}.solbody{overflow-x:auto;overflow-wrap:anywhere}.face.back .sol{background:#fff}.sol.calc{background:#f3f6fb;border-color:#dde4f0}.calc ol{margin:6px 0 0;padding-left:22px}
+kbd{display:inline-block;font:600 .82em/1.5 Inter,system-ui,sans-serif;background:#fff;color:#27304d;border:1px solid #cfd5e6;border-bottom-width:2px;border-radius:6px;padding:0 6px;margin:0 1px;white-space:nowrap}.calc li{margin:4px 0}.calcmode{margin:0}.face.back .sol.calc{background:#f3f6fb}
+.hide-sol .sol,.hide-sol .nosol{display:none}
 .fc{perspective:1200px;cursor:pointer;margin:20px 0}.fc-in{display:grid;transition:transform .5s;transform-style:preserve-3d}.fc.flip .fc-in{transform:rotateY(180deg)}
 .face{grid-area:1/1;min-height:280px;backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px}.face.back{transform:rotateY(180deg);background:#f3f3ff;border-color:var(--pri)}
 .qtext,.opt span:last-child,.face,.tip p{overflow-wrap:anywhere}.katex-display{overflow-x:auto;overflow-y:hidden}
