@@ -1,6 +1,8 @@
 const App={
  key:'studyHubV1',state:{history:[],sessions:[],cards:{},days:[],examDate:'',name:'',fsessions:[]},views:{},
  RENAMES:{'Engineering Economics - Lindeburg':'ENGINEERING ECONOMICS'},
+ subjProgress(k){const tot=(QB[k]||[]).length,right=new Set(this.state.history.filter(h=>h.ok&&h.s===k).map(h=>h.id)),tp=new Set(this.state.history.filter(h=>h.s===k).map(h=>h.t));
+  const names=new Set(CATALOG[k].map(x=>x.name));let tn=0;tp.forEach(t=>{if(names.has(t))tn++});return{pct:tot?Math.round(right.size/tot*100):0,topics:tn,of:CATALOG[k].length,qs:tot}},
  fresh(){return{history:[],sessions:[],cards:{},days:[],examDate:'',name:'',fsessions:[]}},
  initials(){const w=(this.state.name||'').trim().split(/\s+/).filter(Boolean);return w.length?w.slice(0,2).map(x=>x[0].toUpperCase()).join(''):'MB'},
  greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'},
@@ -8,7 +10,7 @@ const App={
  weekDays(){const t=new Date(),s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()),T=this.today();return [...Array(7)].map((_,i)=>{const k=this.ymd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i));return{k,l:'SMTWTFS'[i],on:this.state.days.includes(k),today:k===T,fut:k>T}})},
  weekRow(){return `<div class="week">${this.weekDays().map(d=>`<div class="wd"><span>${d.l}</span><i class="${d.on?'on':''} ${d.today?'today':''} ${d.fut?'fut':''}" title="${d.k}"></i></div>`).join('')}</div>`},
  streakCard(el){const b=el.querySelector('#stk');if(!b)return;const n=this.streak(),t=this.state.days.includes(this.today());
-  b.innerHTML=`<div class="row between" style="flex-wrap:nowrap"><span class="d-h" style="color:var(--mute)">Study streak</span><span class="pill">${n>=3?'On a roll':t?'Keep going':'Start today'}</span></div><div class="stk-n"><b>${n}</b><span>${n===1?'day':'days'} in a row</span></div>${this.weekRow()}<p class="hint" style="margin-top:12px">${t?'Nice work, you studied today.':'Answer a few questions today to keep your streak alive.'}</p>`},
+  b.innerHTML=`<div class="row between" style="flex-wrap:nowrap"><span class="d-h" style="color:var(--mute)">Study streak</span><span class="pill">${n>=3?'On a roll':t?'Keep going':'Start today'}</span></div><div class="stk-row"><div class="stk-n"><b>${n}</b><span>${n===1?'day':'days'}</span></div>${this.weekRow()}</div>`},
  migrate(){const R=this.RENAMES;(this.state.history||[]).forEach(h=>{if(R[h.t])h.t=R[h.t]})},
  load(){try{Object.assign(this.state,JSON.parse(localStorage.getItem(this.key))||{});this.migrate()}catch(e){}},
  save(){try{localStorage.setItem(this.key,JSON.stringify(this.state))}catch(e){}},
@@ -56,7 +58,7 @@ const App={
  },
  init(){this.menu();this.load();this.bad=this.check();window.addEventListener('hashchange',()=>this.render());this.render()}
 };
-App.SUBJ={MATH:{name:'Mathematics',desc:'Strengthen your mathematical foundations.',ico:'π',c:'#5559d8',bg:'#eeeffd'},ESAS:{name:'Engineering Sciences & Applied Subjects',desc:'Connect the principles behind engineering.',ico:'∑',c:'#277665',bg:'#e8f2ee'},EE:{name:'Electrical Engineering',desc:'Build a deeper understanding of circuits.',ico:'ϟ',c:'#9b652d',bg:'#f8efe2'}};
+App.SUBJ={MATH:{name:'Mathematics',desc:'Algebra, calculus, statistics and numerical methods: the maths behind every board topic.',ico:'π',c:'#5559d8',bg:'#eeeffd'},ESAS:{name:'Engineering Sciences & Applied Subjects',desc:'Engineering economics and the applied engineering topics tested in your exam.',ico:'∑',c:'#277665',bg:'#e8f2ee'},EE:{name:'Electrical Engineering',desc:'Circuits, machines, power systems and the Electrical Code, with worked answers.',ico:'ϟ',c:'#9b652d',bg:'#f8efe2'}};
 const S=d=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
 App.I={pencil:S('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),layers:S('<path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/>'),timer:S('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'),
  spark:S('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>'),
@@ -65,20 +67,21 @@ App.I={pencil:S('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),layers:S('
 App.head=(e,t,l)=>`<div class="wrap head"><p class="eyebrow">${e}</p><h1>${t}</h1><p class="lead">${l}</p></div>`;
 App.esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 App.views.home=el=>{
- const cards=Object.keys(App.SUBJ).map(k=>{const S=App.SUBJ[k],tot=CATALOG[k].reduce((n,x)=>n+x.items,0),ld=(QB[k]||[]).length,p=tot?Math.round(ld/tot*100):0;
-  return `<article class="subj" style="--c:${S.c}"><div class="subj-top"><span class="ico" style="background:${S.bg}">${S.ico}</span><span class="stag">${k}</span></div>
+ const cards=Object.keys(App.SUBJ).map(k=>{const S=App.SUBJ[k],P=App.subjProgress(k);
+  return `<article class="subj" style="--c:${S.c}"><span class="ico" style="background:${S.bg}">${S.ico}</span>
   <h3>${App.esc(S.name)}</h3><p class="desc">${S.desc}</p>
-  <div><div class="loaded"><span>${ld} / ${tot} questions loaded</span><span>${p}%</span></div><div class="meter"><i style="width:${p}%"></i></div></div>
-  <div class="subj-foot"><span>${CATALOG[k].length} subtopics</span><a class="link" href="#/quiz" data-subj="${k}">Start quiz →</a></div></article>`}).join('');
- el.innerHTML=`<div class="wrap hero"><div><p class="eyebrow">Your practice buddy</p><h1>A little practice.<br>A lot more confidence.</h1>
+  <div class="prog"><div class="meter"><i style="width:${P.pct}%"></i></div><div class="pm"><span>${P.pct}% mastered</span><span>${P.topics} of ${P.of} topics practiced</span></div></div>
+  <div class="subj-foot"><span>${P.qs} questions · ${P.of} topics</span><a class="link" href="#/quiz" data-subj="${k}">Start quiz →</a></div></article>`}).join('');
+ const due=Object.values(App.state.cards).filter(c=>c.due<=App.today()).length;
+ el.innerHTML=`<div class="wrap hero"><div class="hero-main"><p class="eyebrow">Your practice buddy</p><h1>A little practice.<br>A lot more confidence.</h1>
  <p class="lead">Subtopic quizzes, timed mock board exams, and spaced-repetition flashcards. Build your knowledge, one session at a time.</p>
  <div class="row"><a class="btn" href="#/quiz">Start a quiz &nbsp;→</a><a class="btn ghost" href="#/flashcards">Review flashcards</a></div></div>
  <div class="hero-side"><div class="countdown" id="dd"></div><div class="streakcard" id="stk"></div></div></div>
  ${App.bad&&App.bad.length?`<div class="wrap"><div class="card" style="border-color:var(--bad);margin-bottom:24px"><b>Question bank issues</b><br>${App.bad.slice(0,8).map(App.esc).join('<br>')}</div></div>`:''}
- <section class="wrap"><div class="sec-h"><div><h2>What will you learn today?</h2><p>Choose a subject and make your next session count.</p></div><span class="pill">3 subjects</span></div><div class="cards3">${cards}</div></section>
- <section class="wrap"><h2 class="h2">Find your study rhythm</h2><div class="methods">
- <a class="method" href="#/flashcards" style="background:#f0effc"><span class="mi">${App.I.layers}</span><div><small>RECALL &amp; RETAIN</small><h3>Flashcards</h3><p>Make it stick with spaced-repetition reviews.</p><span class="link">Review flashcards &nbsp;→</span></div></a>
- <a class="method" href="#/quiz" data-mock style="background:#edf1f6"><span class="mi">${App.I.timer}</span><div><small>PRACTICE UNDER PRESSURE</small><h3>Mock board exam</h3><p>Get exam-ready with a timed practice session.</p><span class="link">Explore mock exam &nbsp;→</span></div></a></div></section>`;
+ <section class="wrap sect"><div class="sec-h"><div><h2>What will you learn today?</h2><p>Choose a subject and make your next session count.</p></div><span class="pill">3 subjects</span></div><div class="cards3">${cards}</div></section>
+ <section class="wrap sect"><div class="sec-h"><div><h2>Find your study rhythm</h2><p>Short daily reps, or a full run at exam conditions.</p></div></div><div class="rhythm">
+  <div class="rcard"><span class="rico">${App.I.layers}</span><div class="rtxt"><small>Daily practice</small><h3>Flashcards</h3><p>${due?due+' '+(due===1?'card is':'cards are')+' due for review. Quick reviews keep old topics fresh.':'Spaced-repetition reviews keep old topics fresh.'}</p></div><a class="btn sm" href="#/flashcards">Review</a></div>
+  <div class="rcard"><span class="rico">${App.I.timer}</span><div class="rtxt"><small>Practice under pressure</small><h3>Mock board exam</h3><p>A timed, full-length paper that mirrors the real exam.</p></div><a class="btn ghost sm" href="#/quiz" data-mock>Start exam</a></div></div></section>`;
  el.querySelectorAll('[data-subj]').forEach(a=>a.onclick=()=>{App.pre={subject:a.dataset.subj}});
  el.querySelectorAll('[data-mock]').forEach(a=>a.onclick=()=>{App.pre={mode:'mock'}});
 };
@@ -92,7 +95,7 @@ App.countdown=el=>{
   const c=box.querySelector('#ec');if(c)c.onclick=()=>{App.editDate=false;App.countdown(el)};return}
  const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1,dd),n=new Date(),n0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((t-n0)/864e5);
  const num=k>0?`<b>${k}</b><span>${k===1?'day':'days'} to go</span>`:k===0?`<b style="font-size:46px">D-DAY</b><span>Good luck!</span>`:`<b>${-k}</b><span>${-k===1?'day':'days'} since exam</span>`;
- box.innerHTML=top+`<div class="d-num">${num}</div><p class="d-date">${t.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p><div class="d-foot"><button id="ec">Change date</button><button class="dim" id="ex2">Clear</button></div>`;
+ box.innerHTML=top+`<div class="d-num">${num}</div><div class="d-foot2"><span class="d-date">${t.toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'})}</span><span class="d-acts"><button id="ec">Change date</button><button class="dim" id="ex2">Clear</button></span></div>`;
  box.querySelector('#pn').onclick=edit;box.querySelector('#ec').onclick=edit;
  box.querySelector('#ex2').onclick=()=>{App.state.examDate='';App.editDate=false;App.save();App.countdown(el)};
 };
