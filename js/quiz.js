@@ -39,7 +39,7 @@ const Quiz={s:null,tm:null,
    $('sm').textContent=m?'Mock Board Exam':'Subtopic Quiz';$('ss').textContent=m?'All subjects':App.SUBJ[$('qs').value].name;
    $('sb').textContent=m?'All subtopics':$('qt').selectedOptions[0].textContent;
   };
-  fill();upd(1);
+  fill();if(pre.topic)$('qt').value=pre.topic;upd(1);
   $('qs').onchange=()=>{fill();upd(1)};$('qt').onchange=()=>upd(1);$('qn').onchange=()=>upd(0);$('qd').onchange=()=>upd(0);
   el.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('qd').value=mode==='mock'?'60':'0';upd(1)});
   $('go2').onclick=()=>$('go').click();

@@ -17,7 +17,7 @@ MATH:[
   {"code": "mth", "name": "MATHEMATICS", "items": 200}
 ],
 ESAS:[
-  {"code": "econ", "name": "Engineering Economics - Lindeburg", "items": 22},
+  {"code": "econ", "name": "ENGINEERING ECONOMICS", "items": 22},
   {"code": "obj", "name": "ESAS - OBJECTIVES | RANDOM", "items": 115}
 ],
 EE:[

@@ -1,6 +1,16 @@
 const App={
- key:'studyHubV1',state:{history:[],sessions:[],cards:{},days:[],examDate:''},views:{},
- load(){try{Object.assign(this.state,JSON.parse(localStorage.getItem(this.key))||{})}catch(e){}},
+ key:'studyHubV1',state:{history:[],sessions:[],cards:{},days:[],examDate:'',name:'',fsessions:[]},views:{},
+ RENAMES:{'Engineering Economics - Lindeburg':'ENGINEERING ECONOMICS'},
+ fresh(){return{history:[],sessions:[],cards:{},days:[],examDate:'',name:'',fsessions:[]}},
+ initials(){const w=(this.state.name||'').trim().split(/\s+/).filter(Boolean);return w.length?w.slice(0,2).map(x=>x[0].toUpperCase()).join(''):'MB'},
+ greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'},
+ streak(){const D=new Set(this.state.days);let n=0,d=new Date();if(!D.has(this.ymd(d)))d.setDate(d.getDate()-1);while(D.has(this.ymd(d))){n++;d.setDate(d.getDate()-1)}return n},
+ weekDays(){const t=new Date(),s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()),T=this.today();return [...Array(7)].map((_,i)=>{const k=this.ymd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i));return{k,l:'SMTWTFS'[i],on:this.state.days.includes(k),today:k===T,fut:k>T}})},
+ weekRow(){return `<div class="week">${this.weekDays().map(d=>`<div class="wd"><span>${d.l}</span><i class="${d.on?'on':''} ${d.today?'today':''} ${d.fut?'fut':''}" title="${d.k}"></i></div>`).join('')}</div>`},
+ streakCard(el){const b=el.querySelector('#stk');if(!b)return;const n=this.streak(),t=this.state.days.includes(this.today());
+  b.innerHTML=`<div class="row between" style="flex-wrap:nowrap"><span class="d-h" style="color:var(--mute)">Study streak</span><span class="pill">${n>=3?'On a roll':t?'Keep going':'Start today'}</span></div><div class="stk-n"><b>${n}</b><span>${n===1?'day':'days'} in a row</span></div>${this.weekRow()}<p class="hint" style="margin-top:12px">${t?'Nice work, you studied today.':'Answer a few questions today to keep your streak alive.'}</p>`},
+ migrate(){const R=this.RENAMES;(this.state.history||[]).forEach(h=>{if(R[h.t])h.t=R[h.t]})},
+ load(){try{Object.assign(this.state,JSON.parse(localStorage.getItem(this.key))||{});this.migrate()}catch(e){}},
  save(){try{localStorage.setItem(this.key,JSON.stringify(this.state))}catch(e){}},
  all(){return Object.values(QB).flat()},
  pool(s,t){return this.all().filter(q=>(!s||s==='ALL'||q.subject===s)&&(!t||t==='ALL'||q.subtopic===t))},
@@ -32,7 +42,7 @@ const App={
  render(){
   const r=location.hash.replace('#/','')||'home',el=document.getElementById('app');
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
-  (this.views[r]||this.views.home)(el);if(r==='home'||!r)this.countdown(el);{const f=document.querySelector('.foot-in span:nth-child(2)');if(f)f.textContent=r==='dashboard'?'One focused session at a time.':'Your progress is saved in this browser.'}this.math(el);const key=r==='quiz'?'quiz'+(Quiz.s?(Quiz.s.done?'-res':'-run'):'-set'):r==='flashcards'?'fc'+(Cards.q?'-run':'-set'):r;if(this.last!==key){window.scrollTo({top:0,left:0,behavior:'instant'});this.last=key}
+  (this.views[r]||this.views.home)(el);if(r==='home'||!r){this.countdown(el);this.streakCard(el)}{const nt=document.querySelector('.nav-tag');if(nt)nt.textContent=this.initials()}{const f=document.querySelector('.foot-in span:nth-child(2)');if(f)f.textContent=r==='dashboard'?'One focused session at a time.':'Your progress is saved in this browser.'}this.math(el);const key=r==='quiz'?'quiz'+(Quiz.s?(Quiz.s.done?'-res':'-run'):'-set'):r==='flashcards'?'fc'+(Cards.q?'-run':'-set'):r;if(this.last!==key){window.scrollTo({top:0,left:0,behavior:'instant'});this.last=key}
  },
  menu(){
   const bg=document.getElementById('burger'),mn=document.getElementById('menu');if(!bg||!mn)return;
@@ -63,7 +73,7 @@ App.views.home=el=>{
  el.innerHTML=`<div class="wrap hero"><div><p class="eyebrow">Your practice buddy</p><h1>A little practice.<br>A lot more confidence.</h1>
  <p class="lead">Subtopic quizzes, timed mock board exams, and spaced-repetition flashcards. Build your knowledge, one session at a time.</p>
  <div class="row"><a class="btn" href="#/quiz">Start a quiz &nbsp;→</a><a class="btn ghost" href="#/flashcards">Review flashcards</a></div></div>
- <div class="countdown" id="dd"></div></div>
+ <div class="hero-side"><div class="countdown" id="dd"></div><div class="streakcard" id="stk"></div></div></div>
  ${App.bad&&App.bad.length?`<div class="wrap"><div class="card" style="border-color:var(--bad);margin-bottom:24px"><b>Question bank issues</b><br>${App.bad.slice(0,8).map(App.esc).join('<br>')}</div></div>`:''}
  <section class="wrap"><div class="sec-h"><div><h2>What will you learn today?</h2><p>Choose a subject and make your next session count.</p></div><span class="pill">3 subjects</span></div><div class="cards3">${cards}</div></section>
  <section class="wrap"><h2 class="h2">Find your study rhythm</h2><div class="methods">

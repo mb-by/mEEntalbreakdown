@@ -58,7 +58,7 @@ const Cards={q:null,flip:false,IV:[0,1,3,7,14,30],
   const q=this.q.shift(),c=App.state.cards[q.id]||{box:0};
   if(r===0){c.box=0;c.due=App.today();this.q.push(q)}
   else{c.box=Math.min(5,c.box+r);const d=new Date();d.setDate(d.getDate()+this.IV[c.box]);c.due=App.ymd(d)}
-  App.state.cards[q.id]=c;App.mark();App.save();this.flip=false;App.render();
+  App.state.cards[q.id]=c;if(!this.q.length){(App.state.fsessions=App.state.fsessions||[]).push({d:App.today(),n:this.total})}App.mark();App.save();this.flip=false;App.render();
  },
  finished(el){
   const L=this.last||{s:'ALL',t:'ALL',n:10},more=this.due(L.s,L.t).length;
